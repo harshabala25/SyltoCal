@@ -6,6 +6,8 @@ import { validatePdf } from "@/lib/validatePdf";
 export default function Home() {
   const [file, setFile] = useState(null);
   const [error, setError] = useState(null);
+  const [items, setItems] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
     const picked = e.target.files?.[0] ?? null;
@@ -17,7 +19,27 @@ export default function Home() {
       return;
     }
     setError(null);
+    setItems(null);
     setFile(picked);
+  }
+
+  async function handleExtract() {
+    if (!file) return;
+    setLoading(true);
+    setError(null);
+    setItems(null);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/extract", { method: "POST", body });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Something went wrong.");
+      else setItems(data.items);
+    } catch {
+      setError("Could not reach the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -50,6 +72,24 @@ export default function Home() {
           Selected: <span className="font-medium">{file.name}</span> ({(file.size / 1_000_000).toFixed(2)} MB)
         </p>
       )}
+
+      {file && (
+        <button
+          onClick={handleExtract}
+          disabled={loading}
+          className="rounded bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black"
+        >
+          {loading ? "Extracting..." : "Extract dates"}
+        </button>
+      )}
+
+      {/* Temporary raw output; Step E replaces this with the editable checklist. */}
+      {items && (
+        <pre className="overflow-x-auto rounded bg-zinc-100 p-3 text-xs dark:bg-zinc-900">
+          {JSON.stringify(items, null, 2)}
+        </pre>
+      )}
     </main>
   );
 }
+
