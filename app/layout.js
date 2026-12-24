@@ -11,6 +11,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport = { width: "device-width", initialScale: 1 };
+
 export const metadata = {
   title: "Syllabus to Calendar",
   description: "Turn a PDF syllabus into calendar events.",
@@ -26,4 +28,5 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
+
 
