@@ -4,6 +4,7 @@ import { useState } from "react";
 import { validatePdf } from "@/lib/validatePdf";
 import { ITEM_TYPES, initItems, updateItem, toggleItem, deleteItem, addItem, exportableItems } from "@/lib/items";
 import { buildIcs } from "@/lib/ics";
+import { readExtractResponse, NETWORK_ERROR } from "@/lib/api";
 
 const field =
   "rounded border border-zinc-300 bg-transparent px-2 py-1 text-sm dark:border-zinc-700";
@@ -29,7 +30,7 @@ export default function Home() {
   }
 
   async function handleExtract() {
-    if (!file) return;
+    if (!file || loading) return;
     setLoading(true);
     setError(null);
     setItems(null);
@@ -37,11 +38,11 @@ export default function Home() {
       const body = new FormData();
       body.append("file", file);
       const res = await fetch("/api/extract", { method: "POST", body });
-      const data = await res.json();
-      if (!res.ok) setError(data.error || "Something went wrong.");
-      else setItems(initItems(data.items));
+      const result = await readExtractResponse(res);
+      if (result.error) setError(result.error);
+      else setItems(initItems(result.items));
     } catch {
-      setError("Could not reach the server. Please try again.");
+      setError(NETWORK_ERROR);
     } finally {
       setLoading(false);
     }
@@ -75,7 +76,8 @@ export default function Home() {
           type="file"
           accept="application/pdf,.pdf"
           onChange={handleChange}
-          className="block w-full cursor-pointer rounded border border-zinc-300 p-2 text-sm dark:border-zinc-700"
+          disabled={loading}
+          className="block w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 rounded border border-zinc-300 p-2 text-sm dark:border-zinc-700"
         />
       </label>
 
@@ -99,6 +101,16 @@ export default function Home() {
         >
           {loading ? "Extracting..." : "Extract dates"}
         </button>
+      )}
+
+      {loading && (
+        <div role="status" className="flex items-center gap-3 rounded bg-zinc-100 p-3 text-sm dark:bg-zinc-900">
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-400 border-t-transparent"
+          />
+          Reading your syllabus. This can take up to a minute.
+        </div>
       )}
 
       {items && (
@@ -205,4 +217,5 @@ export default function Home() {
     </main>
   );
 }
+
 
