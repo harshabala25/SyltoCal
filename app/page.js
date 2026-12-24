@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { validatePdf } from "@/lib/validatePdf";
-import { ITEM_TYPES, initItems, updateItem, toggleItem, deleteItem, addItem } from "@/lib/items";
+import { ITEM_TYPES, initItems, updateItem, toggleItem, deleteItem, addItem, exportableItems } from "@/lib/items";
+import { buildIcs } from "@/lib/ics";
 
 const field =
   "rounded border border-zinc-300 bg-transparent px-2 py-1 text-sm dark:border-zinc-700";
@@ -46,6 +47,17 @@ export default function Home() {
     }
   }
 
+  function handleDownload() {
+    const ics = buildIcs(exportableItems(items));
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "syllabus.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const exportCount = items ? exportableItems(items).length : 0;
   const edit = (id, patch) => setItems((cur) => updateItem(cur, id, patch));
 
   return (
@@ -180,8 +192,17 @@ export default function Home() {
           >
             Add item
           </button>
+
+          <button
+            onClick={handleDownload}
+            disabled={exportCount === 0}
+            className="rounded bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black"
+          >
+            Download calendar (.ics) &middot; {exportCount} {exportCount === 1 ? "event" : "events"}
+          </button>
         </section>
       )}
     </main>
   );
 }
+
