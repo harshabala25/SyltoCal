@@ -62,6 +62,7 @@ describe("POST /api/extract: success", () => {
     expect(parts[0].inlineData.data).toBe(Buffer.from(new Uint8Array(10).fill(65)).toString("base64"));
     expect(arg.config.responseMimeType).toBe("application/json");
     expect(arg.config.responseSchema.properties.items).toBeTruthy();
+    expect(arg.config.thinkingConfig).toEqual({ thinkingLevel: "LOW" });
     expect(arg.config.systemInstruction).toMatch(/untrusted data/i);
     expect(ctorArgs[0].apiKey).toBe("test-key");
   });
@@ -166,4 +167,5 @@ describe("POST /api/extract: failures", () => {
     expect(JSON.stringify(errorSpy.mock.calls)).not.toMatch(/AAAA|secret/);
   });
 });
+
 

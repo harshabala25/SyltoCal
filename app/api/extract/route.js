@@ -47,6 +47,8 @@ export async function POST(request) {
         responseMimeType: "application/json",
         responseSchema: RESPONSE_SCHEMA,
         temperature: 0,
+        // Reading dates doesn't need much reasoning; the default (medium) is slower.
+        thinkingConfig: { thinkingLevel: "LOW" },
       },
     });
     text = response.text;
@@ -72,3 +74,4 @@ export async function POST(request) {
 
   return Response.json({ items });
 }
+
